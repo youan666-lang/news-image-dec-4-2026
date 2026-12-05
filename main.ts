@@ -1,14 +1,18 @@
-// News Front Page 4 December 2026 — the morning edition.
+// News Front Page 4 December 2026 — the full-day edition (redo).
 // The program copies the front page beside it to /output/entry.png.
-// The image sums up Friday 4 December 2026's world news as reported by
-// the morning of 4 December (CST): the UAE withdraws from the Quad on
-// Sudan; the UN appeals for $2.8 billion against famine in the Horn of
-// Africa; a magnitude 5.5 earthquake shakes Turkey's Corum province; the
-// strongest El Nino on record is set to peak in December and January; D
-// Gukesh draws game seven of the World Chess Championship in Geneva; and a
-// news strip with Nepal's flood death toll at 5,366, Trump issuing 63
-// pardons and commutations, and the Oscars moving to YouTube. Headlines and
-// subheads only, no dense body columns, so every word stays legible.
+// The image sums up Friday 4 December 2026's world news across the whole
+// day: Russia fires about 100 missiles and 400 drones at Ukraine, killing
+// eight in Kyiv and damaging embassies; Russian missiles fall on Poland and
+// Warsaw scrambles jets while France calls an emergency UN Security Council
+// meeting; Ukraine strikes the Druzhba pipeline's Kalekino pumping station
+// in Tatarstan; a fire at the Sarov nuclear research centre kills five;
+// US envoy Witkoff meets European advisers on a peace plan as Rubio doubts
+// Moscow is serious about a deal; and a news strip with India passing the
+// women's reservation and delimitation bills, Nepal's flood death toll at
+// 5,366, and the UN appealing for $2.8 billion for the Horn of Africa.
+// Headlines and subheads only, no dense body columns, so every word stays
+// legible. This replaces the morning edition's entry for this competition;
+// the last submission before the deadline is the final entry.
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
@@ -25,6 +29,18 @@ const sourceSize = fstatSync(openSync(new URL("./entry.png", import.meta.url), "
 const copiedSize = fstatSync(openSync(join(process.env.MAKEFUN_OUTPUT_DIR ?? "/output", "entry.png"), "r")).size;
 if (copiedSize === 0) throw new Error("entry.png copied as 0 bytes");
 if (copiedSize !== sourceSize) throw new Error(`entry.png copied as ${copiedSize} bytes, source is ${sourceSize}`);
+
+// Delivery note: entry.png holds JPEG bytes under a .png name, which the
+// rules allow (told apart by first bytes); refuse a copy that does not
+// start with the JPEG start-of-image marker, so a corrupt copy never ships.
+const head2 = Buffer.alloc(2);
+const fd2 = openSync(join(process.env.MAKEFUN_OUTPUT_DIR ?? "/output", "entry.png"), "r");
+try {
+  readSync(fd2, head2, 0, 2, 0);
+} finally {
+  closeSync(fd2);
+}
+if (head2[0] !== 0xff || head2[1] !== 0xd8) throw new Error("entry.png copy does not start with JPEG SOI bytes");
 
 // The gate's limits (reference/gate.json). The gate refuses a picture past them, not this program, which copies it
 // either way; it names on stderr each limit entry.png is past, so a local run shows it before you submit.
